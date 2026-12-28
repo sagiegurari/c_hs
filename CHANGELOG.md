@@ -7,6 +7,7 @@
 * Update GitHub Actions (checkout v4, CodeQL v3, macos-26-intel)
 * Use TLS_method and OPENSSL_init_ssl instead of deprecated OpenSSL APIs, verify private key matches certificate
 * Fix unchecked malloc and SSL_set_fd failure in SSL socket creation
+* Fix SO_REUSEADDR/SO_REUSEPORT setsockopt (invalid combined option broke macOS), renew expired example certificate
 
 ### v0.10.0 (2023-04-21)
 

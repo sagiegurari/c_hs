@@ -258,11 +258,18 @@ struct HSSocket *hs_server_create_socket_and_listen(struct HSServer *server, str
   }
 
   int opt = 1;
-  if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt)) < 0)
+  if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
   {
     hs_socket_close_and_release(hssocket);
     return(0);
   }
+#ifdef SO_REUSEPORT
+  if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEPORT, &opt, sizeof(opt)) < 0)
+  {
+    hs_socket_close_and_release(hssocket);
+    return(0);
+  }
+#endif
 
   if (!hs_socket_set_recv_timeout_in_seconds(hssocket, server->accept_recv_timeout_seconds))
   {

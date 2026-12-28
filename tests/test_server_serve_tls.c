@@ -91,8 +91,24 @@ void test_impl(void)
 
     server->accept_recv_timeout_seconds    = 5;
     server->request_recv_timeout_seconds   = 5;
-    server->ssl_info->private_key_pem_file = strdup("./key.pem");
-    server->ssl_info->certificate_pem_file = strdup("./cert.pem");
+    // pem files are copied next to the test binary; locate them regardless of cwd
+    const char *pem_dirs[] = { "./", "./bin/", "examples/", "../examples/" };
+    char        key_path[256]  = { 0 };
+    char        cert_path[256] = { 0 };
+    for (size_t index = 0; index < sizeof(pem_dirs) / sizeof(pem_dirs[0]); index++)
+    {
+      snprintf(key_path, sizeof(key_path), "%skey.pem", pem_dirs[index]);
+      snprintf(cert_path, sizeof(cert_path), "%scert.pem", pem_dirs[index]);
+      if (access(key_path, R_OK) == 0 && access(cert_path, R_OK) == 0)
+      {
+        break;
+      }
+      key_path[0]  = '\0';
+      cert_path[0] = '\0';
+    }
+    assert_true(key_path[0] != '\0');
+    server->ssl_info->private_key_pem_file = strdup(key_path);
+    server->ssl_info->certificate_pem_file = strdup(cert_path);
     struct sockaddr_in address = hs_server_init_ipv4_address(7005);
 
     hs_router_add_route(server->router, hs_routes_error_411_length_required_route_new());
