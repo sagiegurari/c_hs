@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   char *id1 = hs_routes_session_route_generate_cookie_id(NULL);
 
@@ -16,7 +16,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

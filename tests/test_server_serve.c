@@ -70,7 +70,7 @@ bool _test_should_stop_router(struct HSRouter *router, struct HSSocket *socket, 
 } /* _test_should_stop */
 
 
-void test_impl()
+void test_impl(void)
 {
   char *filename = "./test_server_serve.txt";
 
@@ -264,7 +264,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

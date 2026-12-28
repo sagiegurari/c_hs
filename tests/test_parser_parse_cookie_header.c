@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSCookies *cookies = hs_types_cookies_new();
   bool             done     = hs_parser_parse_cookie_header(cookies, "name=value");
@@ -82,7 +82,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

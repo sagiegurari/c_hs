@@ -3,7 +3,7 @@
 #include <string.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSCookies *cookies = hs_types_cookies_new();
 
@@ -41,7 +41,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

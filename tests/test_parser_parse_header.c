@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   char **header = hs_parser_parse_header("Content-Type: application/x-www-form-urlencoded");
 
@@ -36,7 +36,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

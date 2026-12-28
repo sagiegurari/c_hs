@@ -24,7 +24,7 @@ void _test_with_values(char *route_path, char *request_path, char *expected_path
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   _test_with_values("/admin", "/admin", "/");
   _test_with_values("/admin", "/admin/", "/");
@@ -33,7 +33,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

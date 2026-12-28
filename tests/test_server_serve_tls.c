@@ -74,7 +74,7 @@ bool _test_should_stop_router(struct HSRouter *router, struct HSSocket *socket, 
 } /* _test_should_stop */
 
 
-void test_impl()
+void test_impl(void)
 {
   char *filename = "./test_server_serve_tls.txt";
 
@@ -173,9 +173,7 @@ void test_impl()
   }
   else
   {
-    SSL_load_error_strings();
-    SSL_library_init();
-    OpenSSL_add_all_algorithms();
+    OPENSSL_init_ssl(OPENSSL_INIT_LOAD_SSL_STRINGS | OPENSSL_INIT_LOAD_CRYPTO_STRINGS, NULL);
 
     int                socket_fd = 0;
     ssize_t            read_size = -1;
@@ -203,7 +201,7 @@ void test_impl()
       return;
     }
 
-    SSL_CTX *ssl_context = SSL_CTX_new(SSLv23_method());
+    SSL_CTX *ssl_context = SSL_CTX_new(TLS_method());
     SSL     *ssl         = SSL_new(ssl_context);
     SSL_set_fd(ssl, socket_fd);
     SSL_connect(ssl);
@@ -286,21 +284,19 @@ void test_impl()
 
     SSL_CTX_free(ssl_context);
 
-    ERR_free_strings();
-    EVP_cleanup();
   }
 } /* test_impl */
 #else
 
 
-void test_impl()
+void test_impl(void)
 {
   printf("TLS testing not supported\n");
 }
 #endif
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct StringBuffer *buffer = stringbuffer_new();
   char                *line   = hs_io_read_line(0, buffer);
@@ -13,7 +13,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

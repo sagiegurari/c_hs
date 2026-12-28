@@ -259,8 +259,8 @@ ssize_t _hs_socket_ssl_read(struct HSSocket *, void *, size_t);
 ssize_t _hs_socket_ssl_write(struct HSSocket *, const void *, size_t);
 void _hs_socket_ssl_close(struct HSSocket *);
 void _hs_socket_ssl_release(struct HSSocket *);
-void _hs_socket_ssl_init();
-void _hs_socket_ssl_cleanup();
+void _hs_socket_ssl_init(void);
+void _hs_socket_ssl_cleanup(void);
 
 struct HSSocket *hs_socket_ssl_new(int socket, SSL_CTX *ssl_context)
 {
@@ -274,9 +274,18 @@ struct HSSocket *hs_socket_ssl_new(int socket, SSL_CTX *ssl_context)
   {
     return(NULL);
   }
-  SSL_set_fd(ssl, socket);
+  if (!SSL_set_fd(ssl, socket))
+  {
+    SSL_free(ssl);
+    return(NULL);
+  }
 
   struct HSSocket *hssocket = malloc(sizeof(struct HSSocket));
+  if (hssocket == NULL)
+  {
+    SSL_free(ssl);
+    return(NULL);
+  }
 
   hssocket->is_closed                   = _hs_socket_is_closed;
   hssocket->read                        = _hs_socket_ssl_read;

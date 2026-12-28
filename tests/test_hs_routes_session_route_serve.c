@@ -71,7 +71,7 @@ void _test_flow(struct HSRoute *route)
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   _test_flow(NULL);
 
@@ -81,7 +81,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

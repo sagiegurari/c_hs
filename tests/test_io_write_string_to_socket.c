@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   bool done = hs_io_write_string_to_socket(0, "test", 4);
 
@@ -41,7 +41,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

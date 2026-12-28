@@ -4,7 +4,7 @@
 #include <string.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSSession *session = hs_routes_session_new_session();
 
@@ -16,7 +16,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

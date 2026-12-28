@@ -21,9 +21,7 @@ void hs_openssl_init(void)
     return;
   }
 
-  SSL_load_error_strings();
-  SSL_library_init();
-  OpenSSL_add_all_algorithms();
+  OPENSSL_init_ssl(OPENSSL_INIT_LOAD_SSL_STRINGS | OPENSSL_INIT_LOAD_CRYPTO_STRINGS, NULL);
 }
 
 
@@ -40,8 +38,7 @@ void hs_openssl_cleanup(void)
     return;
   }
 
-  ERR_free_strings();
-  EVP_cleanup();
+  /* OpenSSL 1.1+ cleans up automatically at exit; OPENSSL_cleanup is irreversible. */
 }
 
 
@@ -52,7 +49,7 @@ SSL_CTX *hs_openssl_context_create(char *private_key_pem_file, char *certificate
     return(NULL);
   }
 
-  SSL_CTX *ssl_context = SSL_CTX_new(SSLv23_method());
+  SSL_CTX *ssl_context = SSL_CTX_new(TLS_method());
   if (ssl_context == NULL)
   {
     return(NULL);
@@ -68,6 +65,12 @@ SSL_CTX *hs_openssl_context_create(char *private_key_pem_file, char *certificate
   }
 
   if ((SSL_CTX_use_PrivateKey_file(ssl_context, private_key_pem_file, SSL_FILETYPE_PEM)) <= 0)
+  {
+    hs_openssl_context_release(ssl_context);
+    return(NULL);
+  }
+
+  if (!SSL_CTX_check_private_key(ssl_context))
   {
     hs_openssl_context_release(ssl_context);
     return(NULL);

@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   char *filename = "./sessions/hs_routes_session_route_session_read_from_file_based_storage.txt";
 
@@ -25,7 +25,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

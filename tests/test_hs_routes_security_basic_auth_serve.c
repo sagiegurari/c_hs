@@ -12,7 +12,7 @@ bool _test_auth(char *value, void *context)
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSServeFlowParams *params  = hs_types_serve_flow_params_new();
   struct HSRoute           *route   = hs_routes_security_basic_auth_route_new(strdup("Test Realm"), _test_auth, "test context");
@@ -33,7 +33,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

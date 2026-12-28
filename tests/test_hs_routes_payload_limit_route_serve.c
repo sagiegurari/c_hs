@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSRoute           *route  = hs_routes_payload_limit_route_new(20);
   struct HSServeFlowParams *params = hs_types_serve_flow_params_new();
@@ -29,7 +29,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

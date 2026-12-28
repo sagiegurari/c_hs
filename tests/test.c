@@ -13,7 +13,7 @@ void test_run(void (*fn)(void))
 }
 
 
-void test_fail()
+void test_fail(void)
 {
   printf(" Error\n");
   exit(1);
@@ -51,7 +51,7 @@ void assert_string_equal(char *value1, char *value2)
 }
 
 
-void test_generate_binary_file()
+void test_generate_binary_file(void)
 {
   char content[500];
 

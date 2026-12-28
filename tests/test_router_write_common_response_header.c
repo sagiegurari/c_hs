@@ -8,7 +8,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSArrayStringPair *headers = NULL;
   struct HSCookies         *cookies = NULL;
@@ -73,7 +73,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

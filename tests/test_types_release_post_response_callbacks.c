@@ -8,7 +8,7 @@ void _test_release(struct HSPostResponseCallback *callback)
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSPostResponseCallbacks *callbacks = hs_types_post_response_callbacks_new(1);
 
@@ -24,7 +24,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   assert_num_equal(hs_parser_parse_protocol_from_url(NULL), HS_HTTP_PROTOCOL_UNKNOWN);
   assert_num_equal(hs_parser_parse_protocol_from_url("http"), HS_HTTP_PROTOCOL_UNKNOWN);
@@ -15,7 +15,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

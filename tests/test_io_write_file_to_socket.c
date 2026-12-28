@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *filename = "./test_io_write_file_to_socket.txt";
 
@@ -50,7 +50,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }
