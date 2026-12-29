@@ -16,6 +16,16 @@
 int                      global_request_counter    = 0;
 int                      global_connection_counter = 0;
 
+// Bound every client operation so a stuck server fails the test instead of hanging it
+static void _test_set_socket_timeouts(int socket_fd)
+{
+  struct timeval timeout;
+  timeout.tv_sec  = 5;
+  timeout.tv_usec = 0;
+  assert_true(setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0);
+  assert_true(setsockopt(socket_fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) == 0);
+}
+
 enum HSServeFlowResponse _test_redirect(struct HSRoute *route, struct HSServeFlowParams *params)
 {
   assert_true(route != NULL);
@@ -26,7 +36,6 @@ enum HSServeFlowResponse _test_redirect(struct HSRoute *route, struct HSServeFlo
 
   return(HS_SERVE_FLOW_RESPONSE_DONE);
 }
-
 
 enum HSServeFlowResponse _test_serve(struct HSRoute *route, struct HSServeFlowParams *params)
 {
@@ -200,6 +209,7 @@ void test_impl(void)
       test_fail();
       return;
     }
+    _test_set_socket_timeouts(socket_fd);
 
     serv_addr.sin_family = AF_INET;
     serv_addr.sin_port   = htons(7005);
@@ -230,6 +240,7 @@ void test_impl(void)
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin HTTP/1.0\r\n"
@@ -240,6 +251,7 @@ void test_impl(void)
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin/ HTTP/1.0\r\n"
@@ -250,6 +262,7 @@ void test_impl(void)
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
 
@@ -262,6 +275,7 @@ void test_impl(void)
       test_fail();
       return;
     }
+    _test_set_socket_timeouts(socket_fd);
     if (connect(socket_fd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0)
     {
       test_fail();
@@ -280,6 +294,7 @@ void test_impl(void)
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin/index.html HTTP/1.0\r\n"
@@ -289,9 +304,14 @@ void test_impl(void)
     fsio_append_text_file(filename, request);
     SSL_write(ssl, request, strlen(request));
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     read_size         = SSL_read(ssl, buffer, 1024);
+    if (read_size < 0)
+    {
+      read_size = 0; // EOF after server closed the connection
+    }
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
 

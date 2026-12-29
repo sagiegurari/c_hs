@@ -1,6 +1,10 @@
 #include "hs_socket.h"
 #include <arpa/inet.h>
+#include <errno.h>
+#include <limits.h>
+#include <poll.h>
 #include <stdlib.h>
+#include <time.h>
 
 static int _hs_socket_get_socket(struct HSSocket *);
 static int _hs_socket_server_accept(struct HSSocket *, struct sockaddr *, int);
@@ -165,10 +169,76 @@ static int _hs_socket_server_accept(struct HSSocket *server_socket, struct socka
     return(0);
   }
 
+  // SO_RCVTIMEO does not bound accept() on macOS/BSD (unlike Linux), so wait
+  // for an incoming connection with poll() using the receive timeout set on
+  // the listening socket. Without this, accept() blocks forever and the
+  // server never gets a chance to check if it should stop.
+  struct timeval timeout;
+  socklen_t      timeout_size = sizeof(timeout);
+  bool           has_timeout  = getsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, &timeout_size) == 0
+                                && (timeout.tv_sec > 0 || timeout.tv_usec > 0);
+
+  if (has_timeout)
+  {
+    struct timespec deadline;
+    clock_gettime(CLOCK_MONOTONIC, &deadline);
+    deadline.tv_sec  += timeout.tv_sec;
+    deadline.tv_nsec += timeout.tv_usec * 1000;
+    if (deadline.tv_nsec >= 1000000000L)
+    {
+      deadline.tv_sec++;
+      deadline.tv_nsec -= 1000000000L;
+    }
+
+    while (true)
+    {
+      struct timespec now;
+      clock_gettime(CLOCK_MONOTONIC, &now);
+      long long remaining_ms = (long long)(deadline.tv_sec - now.tv_sec) * 1000
+                               + (deadline.tv_nsec - now.tv_nsec) / 1000000;
+      if (remaining_ms <= 0)
+      {
+        return(0);
+      }
+
+      struct pollfd poll_fd;
+      poll_fd.fd      = socket_fd;
+      poll_fd.events  = POLLIN;
+      poll_fd.revents = 0;
+
+      int poll_result = poll(&poll_fd, 1, remaining_ms > INT_MAX ? INT_MAX : (int)remaining_ms);
+      if (poll_result > 0)
+      {
+        break;
+      }
+      if (poll_result == 0)
+      {
+        return(0);
+      }
+      if (errno != EINTR)
+      {
+        break;
+      }
+    }
+  }
+
   int client_socket = accept(socket_fd, address, (socklen_t *)&address_size);
   if (client_socket <= 0)
   {
     return(0);
+  }
+
+  if (has_timeout)
+  {
+    // Bound the SSL handshake (done right after accept) by the same timeout;
+    // accepted sockets do not reliably inherit SO_RCVTIMEO on macOS/BSD.
+    // The listen loop overrides the receive timeout for request handling.
+    if (  setsockopt(client_socket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) < 0
+       || setsockopt(client_socket, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) < 0)
+    {
+      close(client_socket);
+      return(0);
+    }
   }
 
   return(client_socket);
