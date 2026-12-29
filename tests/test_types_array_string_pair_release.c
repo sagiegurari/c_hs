@@ -2,7 +2,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSArrayStringPair *array = hs_types_array_string_pair_new();
 
@@ -19,7 +19,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

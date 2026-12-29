@@ -103,7 +103,7 @@ bool _test_should_stop(struct HSRouter *router, struct HSSocket *socket, size_t 
 } /* _test_should_stop */
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSRouter *router = hs_router_new();
 
@@ -190,7 +190,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

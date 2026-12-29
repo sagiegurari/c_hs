@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   assert_num_equal(hs_parser_parse_method(NULL), HS_HTTP_METHOD_UNKNOWN);
   assert_num_equal(hs_parser_parse_method("BAD"), HS_HTTP_METHOD_UNKNOWN);
@@ -17,7 +17,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -16,6 +16,16 @@
 int                      global_request_counter    = 0;
 int                      global_connection_counter = 0;
 
+// Bound every client operation so a stuck server fails the test instead of hanging it
+static void _test_set_socket_timeouts(int socket_fd)
+{
+  struct timeval timeout;
+  timeout.tv_sec  = 5;
+  timeout.tv_usec = 0;
+  assert_true(setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0);
+  assert_true(setsockopt(socket_fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) == 0);
+}
+
 enum HSServeFlowResponse _test_redirect(struct HSRoute *route, struct HSServeFlowParams *params)
 {
   assert_true(route != NULL);
@@ -26,7 +36,6 @@ enum HSServeFlowResponse _test_redirect(struct HSRoute *route, struct HSServeFlo
 
   return(HS_SERVE_FLOW_RESPONSE_DONE);
 }
-
 
 enum HSServeFlowResponse _test_serve(struct HSRoute *route, struct HSServeFlowParams *params)
 {
@@ -74,7 +83,7 @@ bool _test_should_stop_router(struct HSRouter *router, struct HSSocket *socket, 
 } /* _test_should_stop */
 
 
-void test_impl()
+void test_impl(void)
 {
   char *filename = "./test_server_serve_tls.txt";
 
@@ -91,8 +100,24 @@ void test_impl()
 
     server->accept_recv_timeout_seconds    = 5;
     server->request_recv_timeout_seconds   = 5;
-    server->ssl_info->private_key_pem_file = strdup("./key.pem");
-    server->ssl_info->certificate_pem_file = strdup("./cert.pem");
+    // pem files are copied next to the test binary; locate them regardless of cwd
+    const char *pem_dirs[] = { "./", "./bin/", "examples/", "../examples/" };
+    char        key_path[256]  = { 0 };
+    char        cert_path[256] = { 0 };
+    for (size_t index = 0; index < sizeof(pem_dirs) / sizeof(pem_dirs[0]); index++)
+    {
+      snprintf(key_path, sizeof(key_path), "%skey.pem", pem_dirs[index]);
+      snprintf(cert_path, sizeof(cert_path), "%scert.pem", pem_dirs[index]);
+      if (access(key_path, R_OK) == 0 && access(cert_path, R_OK) == 0)
+      {
+        break;
+      }
+      key_path[0]  = '\0';
+      cert_path[0] = '\0';
+    }
+    assert_true(key_path[0] != '\0');
+    server->ssl_info->private_key_pem_file = strdup(key_path);
+    server->ssl_info->certificate_pem_file = strdup(cert_path);
     struct sockaddr_in address = hs_server_init_ipv4_address(7005);
 
     hs_router_add_route(server->router, hs_routes_error_411_length_required_route_new());
@@ -173,9 +198,7 @@ void test_impl()
   }
   else
   {
-    SSL_load_error_strings();
-    SSL_library_init();
-    OpenSSL_add_all_algorithms();
+    OPENSSL_init_ssl(OPENSSL_INIT_LOAD_SSL_STRINGS | OPENSSL_INIT_LOAD_CRYPTO_STRINGS, NULL);
 
     int                socket_fd = 0;
     ssize_t            read_size = -1;
@@ -186,6 +209,7 @@ void test_impl()
       test_fail();
       return;
     }
+    _test_set_socket_timeouts(socket_fd);
 
     serv_addr.sin_family = AF_INET;
     serv_addr.sin_port   = htons(7005);
@@ -203,7 +227,7 @@ void test_impl()
       return;
     }
 
-    SSL_CTX *ssl_context = SSL_CTX_new(SSLv23_method());
+    SSL_CTX *ssl_context = SSL_CTX_new(TLS_method());
     SSL     *ssl         = SSL_new(ssl_context);
     SSL_set_fd(ssl, socket_fd);
     SSL_connect(ssl);
@@ -216,6 +240,7 @@ void test_impl()
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin HTTP/1.0\r\n"
@@ -226,6 +251,7 @@ void test_impl()
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin/ HTTP/1.0\r\n"
@@ -236,6 +262,7 @@ void test_impl()
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
 
@@ -248,6 +275,7 @@ void test_impl()
       test_fail();
       return;
     }
+    _test_set_socket_timeouts(socket_fd);
     if (connect(socket_fd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0)
     {
       test_fail();
@@ -266,6 +294,7 @@ void test_impl()
     SSL_write(ssl, request, strlen(request));
     sleep(1);
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     request = "GET /admin/index.html HTTP/1.0\r\n"
@@ -275,9 +304,14 @@ void test_impl()
     fsio_append_text_file(filename, request);
     SSL_write(ssl, request, strlen(request));
     read_size         = SSL_read(ssl, buffer, 1024);
+    assert_true(read_size > 0);
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
     read_size         = SSL_read(ssl, buffer, 1024);
+    if (read_size < 0)
+    {
+      read_size = 0; // EOF after server closed the connection
+    }
     buffer[read_size] = '\0';
     fsio_append_text_file(filename, buffer);
 
@@ -286,21 +320,19 @@ void test_impl()
 
     SSL_CTX_free(ssl_context);
 
-    ERR_free_strings();
-    EVP_cleanup();
   }
 } /* test_impl */
 #else
 
 
-void test_impl()
+void test_impl(void)
 {
   printf("TLS testing not supported\n");
 }
 #endif
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

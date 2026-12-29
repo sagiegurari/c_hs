@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSHttpRequest *request = hs_parser_parse_request_line("POST /testpost HTTP/1.0");
 
@@ -33,7 +33,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

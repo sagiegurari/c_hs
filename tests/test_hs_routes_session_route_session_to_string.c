@@ -3,7 +3,7 @@
 #include <string.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSSession *session        = NULL;
   char             *session_string = hs_routes_session_route_session_to_string(session);
@@ -30,7 +30,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -11,7 +11,7 @@ void _test_release_fn(struct HSRoute *route)
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSRouter *router = hs_router_new();
 
@@ -36,7 +36,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

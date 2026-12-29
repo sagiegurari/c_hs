@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   char *raw = "POST /testpost HTTP/1.0\r\n"
               "Host: MyHost\r\n"
@@ -55,7 +55,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

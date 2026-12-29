@@ -65,7 +65,7 @@ void _test_with_values(struct HSRouter *router, char *request_path, char *expect
 }
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSRouter *router = hs_router_new();
 
@@ -122,7 +122,7 @@ void test_impl()
 } /* test_impl */
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -1,7 +1,7 @@
 #include "test.h"
 
 
-void test_impl()
+void test_impl(void)
 {
   struct HSSocket *socket = hs_socket_plain_new(1);
   char            *line   = hs_io_read_line(socket, NULL);
@@ -12,7 +12,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }

@@ -1,5 +1,5 @@
 
-cmake_minimum_required(VERSION 3.7)
+cmake_minimum_required(VERSION 3.16)
 
 project(hs C)
 
@@ -106,6 +106,14 @@ utils_setup_c_all_tests(
   BINARY_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
   LIBRARIES "Test"
   )
+
+# fail fast instead of hanging CI if a test blocks (e.g. on a socket)
+file(GLOB X_CMAKE_TEST_FILES LIST_DIRECTORIES false "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_*.c")
+foreach(X_CMAKE_TEST_FILE ${X_CMAKE_TEST_FILES})
+  get_filename_component(X_CMAKE_TEST_NAME ${X_CMAKE_TEST_FILE} NAME_WE)
+  string(REGEX REPLACE "^test_" "" X_CMAKE_TEST_NAME ${X_CMAKE_TEST_NAME})
+  set_tests_properties(${X_CMAKE_TEST_NAME} PROPERTIES TIMEOUT 60)
+endforeach()
 
 if("$ENV{X_CMAKE_DOC_STEPS}" STREQUAL "true")
   # post build steps

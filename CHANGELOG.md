@@ -1,8 +1,14 @@
 ## CHANGELOG
 
-### v0.10.1
+### v0.10.1 (2026-12-28)
 
 * Maintenance: Adding void to input parameters where missing
+* Require CMake 3.16
+* Update GitHub Actions (checkout v4, CodeQL v3, macos-26-intel)
+* Use TLS_method and OPENSSL_init_ssl instead of deprecated OpenSSL APIs, verify private key matches certificate
+* Fix unchecked malloc and SSL_set_fd failure in SSL socket creation
+* Fix SO_REUSEADDR/SO_REUSEPORT setsockopt (invalid combined option broke macOS), renew expired example certificate
+* Fix server accept timeout on macOS/BSD, where SO_RCVTIMEO does not bound accept() and the server could block forever instead of checking if it should stop; bound SSL handshake by the accept timeout
 
 ### v0.10.0 (2023-04-21)
 

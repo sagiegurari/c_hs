@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 
-void test_impl()
+void test_impl(void)
 {
   enum HSMimeType mime_type = hs_constants_file_extension_to_mime_type(NULL);
 
@@ -24,7 +24,7 @@ void test_impl()
 }
 
 
-int main()
+int main(void)
 {
   test_run(test_impl);
 }
