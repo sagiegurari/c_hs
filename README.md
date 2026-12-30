@@ -1,6 +1,6 @@
 # HS (HTTP Server)
 
-[![CI](https://github.com/sagiegurari/c_hs/workflows/CI/badge.svg?branch=master)](https://github.com/sagiegurari/c_hs/actions)
+[![CI](https://github.com/sagiegurari/c_hs/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/c_hs/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/sagiegurari/c_hs)](https://github.com/sagiegurari/c_hs/releases)
 [![license](https://img.shields.io/github/license/sagiegurari/c_hs)](https://github.com/sagiegurari/c_hs/blob/master/LICENSE)
 
